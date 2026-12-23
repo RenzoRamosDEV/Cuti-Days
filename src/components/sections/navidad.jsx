@@ -1,46 +1,35 @@
-// Página de Navidad 2026 — árbol con un deseo en cada bola, álbum de fotos y un regalo
+// Página de Navidad 2026 — saludo con polaroid, dos vídeos, una nota y un regalo
 
-// ✎ Textos editables: un deseo por bola del árbol, en orden.
-//   El árbol tiene sitio para 6 bolas: si pones menos, salen menos bolas;
-//   si pones más, solo se usan los 6 primeros.
-const DESEOS = [
-  'que 2027 te trate igual de bonito que tú tratas a los demás',
-  'que apagues la alarma a la primera, aunque sea una vez jajaja',
-  'muchas risas de esas que duelen la barriga',
-  'que todo lo que estás construyendo salga adelante',
-  'viajes, comida rica y cero intoxicaciones xD',
-  'que la próxima Navidad la pasemos juntos',
+// ✎ Los dos vídeos: pon la ruta del fichero en `src` (p. ej. 'src/assets/video-1.mp4'),
+//   un título en `titulo` y, si quieres, una imagen de portada en `poster`.
+//   Mientras `src` esté vacío, sale el hueco esperando su vídeo.
+const VIDEOS_NAVIDAD = [
+  { src:'src/assets/navidad-video-1.mp4', poster:'', titulo:'', rot:-1.5, tape:XMAS.rojo      },
+  { src:'src/assets/navidad-video-2.mp4', poster:'', titulo:'', rot: 1.5, tape:XMAS.pinoClaro },
 ];
 
-// ✎ La tarjeta que sale del regalo
-const TARJETA_NAVIDAD = {
-  fecha:    '24 de diciembre de 2026',
-  saludo:   'Josy:',
+// ✎ La nota de la sección de encima del regalo: escribe aquí tu mensaje.
+//   Cada elemento de `parrafos` es un párrafo.
+const NOTA_NAVIDAD = {
+  fecha:     '24 de diciembre de 2026',
+  saludo:    'Holaaaa Jositaaaaaaa!',
   parrafos: [
-    'Feliz Navidad. Este año tocaba una paginita más, así que aquí está jajaja.',
-    'Gracias por aguantarme un año entero más, que no es poco. Que 2027 venga con todo lo bonito que te mereces.',
+    'Feliz Navidad, dejo esta cartita sin mucha vaina xD, solo para recordarte que te quiero mucho, y recordarte que cada Navidad que pasa la veo como un año menos en el cual estaremos separados!! Así que en las próximas Navidades ya podremos pasarlas juntos siempreeeee!',
   ],
-  despedida: 'Te quiero mucho.',
-  firma:     '— Renzo, tu hermano el pesado',
+  despedida: 'FELIZ NAVIDAD PARA TODOS USTEDES DIJO ARCÁNGEL XD',   // vacío ('') para no poner nada
+  firma:     '— Renzo',
 };
 
-// ✎ Fotos de Navidad 2026: pega la URL en `src` y escribe el pie en `caption`.
+// ✎ Lo que sale al abrir el regalo: la imagen y el texto de encima
+const REGALO_NAVIDAD = {
+  imagen: 'src/assets/navidad-regalo.png',
+  texto:  'este regalo es para ti',
+};
+
+// ✎ Foto de Navidad 2026: la polaroid grande junto al "Feliz Navidad".
+//   Pega la URL en `src` y escribe el pie en `caption`.
 //   Mientras `src` esté vacío, la polaroid sale en blanco esperando su foto.
-const FOTOS_NAVIDAD = [
-  { src:'', caption:'', rot:-4, tapeRot:-6, tape:XMAS.rojo      },
-  { src:'', caption:'', rot: 3, tapeRot: 5, tape:XMAS.pinoClaro },
-  { src:'', caption:'', rot:-2, tapeRot: 3, tape:XMAS.oro       },
-  { src:'', caption:'', rot: 4, tapeRot:-4, tape:XMAS.rojo      },
-];
-
-// Papel y cinta de cada deseo, alternando rojo · crema · verde
-const PAPELES_DESEO = [
-  { bg:XMAS.papelRojo,  cinta:XMAS.pinoClaro },
-  { bg:SCRAP.paperLight, cinta:XMAS.rojo     },
-  { bg:XMAS.papelVerde, cinta:XMAS.rojo      },
-];
-
-const NUMEROS = ['ningún', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis'];
+const FOTO_NAVIDAD = { src:'src/assets/navidad-2026.jpg', caption:'Feliz Navidad Jositaaaa!', rot:4, tapeRot:-5, tape:XMAS.rojo };
 
 const FUENTE_NAVIDAD = '"Mountains of Christmas","Caveat",cursive';
 
@@ -76,6 +65,154 @@ function Nieve(){
   );
 }
 
+// ✎ Canción de fondo de la página
+const MUSICA_NAVIDAD = 'src/assets/navidad-musica.m4a?v=3';   // sube el número al cambiar la canción
+const VOLUMEN_MUSICA = 0.01;   // ✎ volumen fijo, de 0 a 1 (0.01 = 1 %)
+
+// Música: suena siempre de fondo desde que se entra. Cuando empieza un vídeo se para,
+// y cuando el vídeo acaba vuelve a sonar. Un botón fijo abajo a la derecha la silencia
+// si se quiere; el volumen es fijo (VOLUMEN_MUSICA). Se para al salir de la página.
+function Musica(){
+  const audio = React.useRef(null);
+  const silenciada = React.useRef(false);   // lo que ha elegido con el botón
+  const enVideo    = React.useRef(false);   // hay un vídeo sonando
+  const [sonando, setSonando] = React.useState(false);
+  const [mute,    setMute]    = React.useState(false);
+
+  const intentar = () => {
+    const a = audio.current;
+    if(!a || silenciada.current || enVideo.current) return;
+    a.play().then(() => setSonando(true)).catch(() => setSonando(false));
+  };
+  const parar = () => { audio.current?.pause(); setSonando(false); };
+
+  React.useEffect(() => {
+    const a = new Audio(MUSICA_NAVIDAD);
+    a.loop = true; a.volume = VOLUMEN_MUSICA; a.preload = 'auto';
+    audio.current = a;
+
+    // se entra aquí con un clic, así que normalmente el navegador deja sonar ya;
+    // si no, arranca con el primer toque o tecla en la página
+    intentar();
+    const primerToque = () => { if(a.paused) intentar(); };
+    window.addEventListener('pointerdown', primerToque);
+    window.addEventListener('keydown', primerToque);
+
+    const alEmpezarVideo = () => { enVideo.current = true;  parar(); };
+    const alAcabarVideo  = () => { enVideo.current = false; intentar(); };
+    window.addEventListener('navidad:video', alEmpezarVideo);
+    window.addEventListener('navidad:video-fin', alAcabarVideo);
+
+    return () => {
+      a.pause(); audio.current = null;
+      window.removeEventListener('pointerdown', primerToque);
+      window.removeEventListener('keydown', primerToque);
+      window.removeEventListener('navidad:video', alEmpezarVideo);
+      window.removeEventListener('navidad:video-fin', alAcabarVideo);
+    };
+  }, []);
+
+  const alternar = () => {
+    silenciada.current = !silenciada.current;
+    setMute(silenciada.current);
+    if(silenciada.current) parar(); else intentar();
+  };
+
+  return (
+    <div style={{
+      position:'fixed', right:20, bottom:20, zIndex:80,
+      display:'flex', alignItems:'center', padding:'6px',
+      background:SCRAP.paperLight, border:`1.5px solid ${SCRAP.inkSoft}44`, borderRadius:2,
+      boxShadow:'0 4px 12px rgba(60,40,20,.14)',
+    }}
+      onPointerDown={e => e.stopPropagation()}>   {/* que el "primer toque" no la arranque justo al tocar los controles */}
+      <button onClick={alternar}
+        aria-label={mute ? 'poner la música' : 'quitar la música'} aria-pressed={!mute}
+        title={mute ? 'poner la música' : 'quitar la música'}
+        style={{
+          background:'none', border:0, padding:4, cursor:'pointer', color:SCRAP.inkSoft,
+          display:'flex', lineHeight:0,
+        }}>
+        {/* bocina; con la música quitada, encima el círculo de prohibido */}
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 9.5 H7.5 L12 5.5 V18.5 L7.5 14.5 H4 Z" fill="currentColor" fillOpacity=".15"/>
+          {mute
+            ? <>
+                <circle cx="12" cy="12" r="10.2" strokeWidth="2"/>
+                <path d="M4.8 4.8 L19.2 19.2" strokeWidth="2"/>
+              </>
+            : <>
+                <path d="M15 9.2 C16.2 10.8 16.2 13.2 15 14.8"/>
+                <path d="M17.6 6.8 C20.2 9.8 20.2 14.2 17.6 17.2"/>
+              </>}
+        </svg>
+      </button>
+    </div>
+  );
+}
+
+// Muñequitos con gorro de Papá Noel repartidos por los laterales del fondo.
+// `lado` izquierda/derecha, `top` en % de la sección, `n` = src/assets/munecos/muneco-NN.png
+const MUNECOS_ARBOL = [
+  { n: 1, lado:'left',  top:14, size:118, rot:-6 },
+  { n: 7, lado:'right', top:17, size:112, rot: 5 },
+  { n: 3, lado:'left',  top:30, size:108, rot: 4 },
+  { n:10, lado:'right', top:33, size:110, rot:-4 },
+  { n: 6, lado:'left',  top:46, size:120, rot:-3 },
+  { n: 4, lado:'right', top:49, size:106, rot: 6 },
+  { n: 8, lado:'left',  top:62, size:110, rot: 5 },
+  { n:13, lado:'right', top:65, size:104, rot:-5 },
+  { n:11, lado:'left',  top:79, size:112, rot:-4 },
+  { n: 2, lado:'right', top:81, size:108, rot: 4 },
+];
+const MUNECOS_REGALO = [
+  { n: 5, lado:'left',  top:12, size:118, rot:-5 },
+  { n: 9, lado:'right', top:16, size:116, rot: 5 },
+  { n:12, lado:'left',  top:58, size:112, rot: 4 },
+  { n:14, lado:'right', top:62, size:110, rot:-4 },
+];
+
+function Munecos({ items }){
+  const mobile = useIsMobile(700);
+
+  // en móvil no hay laterales libres: se reparten al azar por todo el fondo.
+  // Cada muñeco tiene su franja de altura (para que no se amontonen) y dentro de ella
+  // una posición y un giro aleatorios; cambia cada vez que se entra en la página.
+  const [azar] = React.useState(() => {
+    const orden = items.map((_, i) => i).sort(() => Math.random() - 0.5);
+    return items.map((_, i) => {
+      const franja = orden[i];
+      return {
+        top:  (franja + 0.1 + Math.random() * 0.7) / items.length * 94 + 2,   // % de la sección
+        left: (franja % 2 ? 50 : 0) + Math.random() * 34,                      // alterna mitades
+        rot:  (Math.random() - 0.5) * 30,
+        esc:  0.48 + Math.random() * 0.14,
+      };
+    });
+  });
+
+  return (
+    <div aria-hidden="true" style={{ position:'absolute', inset:0, pointerEvents:'none', overflow:'hidden' }}>
+      {items.map((m, i) => {
+        const r = azar[i];
+        const pos = mobile
+          ? { top:`${r.top}%`, left:`${r.left}%`, width:Math.round(m.size * r.esc), transform:`rotate(${r.rot}deg)` }
+          : { top:`${m.top}%`, [m.lado]:'max(1.5vw, calc(50% - 720px))', width:m.size, transform:`rotate(${m.rot}deg)` };
+        return (
+          <img key={m.n} className="muneco" alt="" loading="lazy" decoding="async"
+            src={`src/assets/munecos/muneco-${String(m.n).padStart(2, '0')}.png`}
+            style={{
+              position:'absolute', height:'auto', ...pos,
+              animationDelay:`${-(i * 0.7) % 4}s`,
+              filter:'drop-shadow(0 6px 8px rgba(0,0,0,.28))',
+            }}/>
+        );
+      })}
+    </div>
+  );
+}
+
 // Cabecera de sección navideña: misma estructura que <SectionHeader>, título en letra de Navidad
 function CabeceraNavidad({ eyebrow, title, subtitle, claro = false }){
   const tinta = claro ? XMAS.nieve : XMAS.pino;
@@ -100,36 +237,74 @@ function CabeceraNavidad({ eyebrow, title, subtitle, claro = false }){
   );
 }
 
-// Post-it de un deseo: tapado hasta que se toca su bola
-function Deseo({ i, texto, abierto, color }){
-  const papel = PAPELES_DESEO[i % PAPELES_DESEO.length];
-
-  if(!abierto) return (
-    <div style={{
-      minHeight:112, padding:'16px 18px', display:'flex', flexDirection:'column',
-      alignItems:'center', justifyContent:'center', gap:8, textAlign:'center',
-      border:'1.5px dashed rgba(241,207,122,.35)', borderRadius:2,
-      color:'rgba(253,251,243,.55)', font:'500 17px "Caveat"',
-    }}>
-      <span style={{ width:14, height:14, borderRadius:'50%', background:color, boxShadow:`0 0 8px ${color}` }}/>
-      deseo nº {String(i + 1).padStart(2, '0')} · toca su bola
-    </div>
-  );
-
+// Reproductor de vídeo con marco de papel y cinta, como las polaroids.
+// Al darle al play la música de fondo se calla (y vuelve al acabar el vídeo), y el otro vídeo se pausa.
+function VideoNavidad({ v, ancho }){
+  const video = React.useRef(null);
+  // hasta el primer play el vídeo va tapado con papel de regalo
+  const [destapado, setDestapado] = React.useState(false);
+  const destapar = () => { setDestapado(true); video.current?.play().catch(() => {}); };
+  const avisar = e => {
+    window.dispatchEvent(new Event('navidad:video'));
+    // y si el otro vídeo estaba sonando, se pausa
+    document.querySelectorAll('video').forEach(otro => { if(otro !== e.currentTarget) otro.pause(); });
+  };
   return (
-    <div className="deseo-in" style={{
-      position:'relative', minHeight:112, padding:'20px 18px 18px',
-      background:papel.bg, color:SCRAP.ink, textAlign:'left',
-      boxShadow:'0 6px 18px rgba(0,0,0,.3)',
-      '--rot':`${[-1.4, 1.1, -.6, 1.3, -1, .7][i % 6]}deg`, transform:'rotate(var(--rot))',
+    <figure style={{
+      position:'relative', margin:0, width:ancho, maxWidth:'100%', padding:'12px 12px 14px',
+      background:SCRAP.paperLight, transform:`rotate(${v.rot}deg)`,
+      boxShadow:'0 14px 34px rgba(0,0,0,.35), 0 2px 6px rgba(0,0,0,.15)',
     }}>
-      <Tape left="30px" top="-9px" w={54} rot={i % 2 ? 6 : -8} color={cintaBaston(papel.cinta)}/>
-      {i % 3 === 0 && <Acebo size={34} rot={18} style={{ position:'absolute', right:-8, top:-14 }}/>}
-      <div style={{ font:'600 12px "Caveat"', letterSpacing:'.25em', textTransform:'uppercase', color:XMAS.rojo, marginBottom:4 }}>
-        deseo nº {String(i + 1).padStart(2, '0')}
-      </div>
-      <div style={{ font:'500 22px/1.2 "Caveat"' }}>{texto}</div>
-    </div>
+      <Tape left="50%" top="-10px" w={84} rot={v.rot * -3} color={cintaBaston(v.tape)}/>
+      {v.src
+        ? <div style={{ position:'relative' }}>
+            <video ref={video} src={v.src} poster={v.poster || undefined} controls={destapado} playsInline preload="metadata" onPlay={avisar}
+              onEnded={() => window.dispatchEvent(new Event('navidad:video-fin'))}
+              style={{ display:'block', width:'100%', aspectRatio:'16 / 9', background:'#000', objectFit:'contain' }}/>
+            {!destapado && (
+              <button onClick={destapar} aria-label="ver el vídeo" className="papel-regalo tapa-video" style={{
+                position:'absolute', inset:0, border:0, padding:0, cursor:'pointer',
+                display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', gap:10,
+              }}>
+                {/* cinta dorada en cruz, como un regalo */}
+                <span aria-hidden="true" style={{ position:'absolute', top:0, bottom:0, left:'50%', width:16, marginLeft:-8, background:XMAS.oro }}/>
+                <span aria-hidden="true" style={{ position:'absolute', left:0, right:0, top:'50%', height:16, marginTop:-8, background:XMAS.oro }}/>
+                <span className="boton-play" style={{
+                  position:'relative', width:72, height:72, borderRadius:'50%',
+                  display:'flex', alignItems:'center', justifyContent:'center',
+                  background:XMAS.nieve, boxShadow:`0 0 0 5px ${XMAS.oroClaro}, 0 8px 20px rgba(0,0,0,.35)`,
+                }}>
+                  <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+                    <path d="M10 6 L25 15 L10 24 Z" fill={XMAS.rojo}/>
+                  </svg>
+                </span>
+                <span style={{
+                  position:'relative', background:XMAS.nieve, color:XMAS.rojoOsc, padding:'4px 14px', borderRadius:2,
+                  font:'600 19px "Caveat"', transform:'rotate(-2deg)', boxShadow:`2px 2px 0 ${XMAS.rojoOsc}`,
+                }}>
+                  dale al play
+                </span>
+              </button>
+            )}
+          </div>
+        : <div style={{
+            aspectRatio:'16 / 9', display:'flex', flexDirection:'column',
+            alignItems:'center', justifyContent:'center', gap:8,
+            background:'#ece4cf', border:`1.5px dashed ${XMAS.pino}40`,
+            font:'500 19px/1.15 "Caveat"', color:XMAS.pino + 'aa', textAlign:'center',
+          }}>
+            <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
+              <circle cx="23" cy="23" r="21" fill="none" stroke={XMAS.pino} strokeOpacity=".4" strokeWidth="2"/>
+              <path d="M19 15 L32 23 L19 31 Z" fill={XMAS.pino} fillOpacity=".45"/>
+            </svg>
+            aquí va<br/>un vídeo
+          </div>}
+      {v.titulo && (
+        <figcaption style={{ marginTop:10, textAlign:'center', font:'600 20px "Caveat"', color:SCRAP.ink }}>
+          {v.titulo}
+        </figcaption>
+      )}
+    </figure>
   );
 }
 
@@ -154,41 +329,15 @@ function PolaroidVacia({ w, h, rot, tapeRot, tape }){
   );
 }
 
-function FotosNavidad(){
-  const pequeno = useIsMobile(380);
-  const mobile  = useIsMobile(700);
-  // en móvil caben dos por fila: el ancho sale del espacio libre, no de un número fijo
-  const w = pequeno ? 128 : mobile ? 150 : 210;
-  const h = pequeno ? 136 : mobile ? 160 : 220;
+// La polaroid de FOTO_NAVIDAD: con foto si tiene `src`, si no, vacía
+function FotoNavidad({ f, i, w, h, style }){
   return (
-    // fondo liso (sin el degradado de .paper) para que empalme con el montón de nieve
-    <section className="grain" style={{ position:'relative', padding:'80px 6vw 80px', overflow:'hidden', background:SCRAP.paper }}>
-      {/* adornos sueltos por el papel; en móvil, pegados a las esquinas para no pisar el título */}
-      <Acebo size={mobile ? 40 : 64} rot={-20} style={{ position:'absolute', left:mobile ? 6 : '4%', top:mobile ? 44 : 40, opacity:.9 }}/>
-      <Acebo size={mobile ? 38 : 52} rot={25}  style={{ position:'absolute', right:mobile ? 6 : '5%', bottom:mobile ? 14 : 50, opacity:.9 }}/>
-      {!mobile && <>
-        <CopoNieve size={34} color={XMAS.pino} opacity={.18} rot={10} style={{ position:'absolute', right:'10%', top:70 }}/>
-        <CopoNieve size={26} color={XMAS.rojo} opacity={.2}  style={{ position:'absolute', left:'9%', bottom:80 }}/>
-      </>}
-
-      <div style={{ position:'relative', maxWidth:1000, margin:'0 auto' }}>
-        <CabeceraNavidad
-          eyebrow="álbum · navidad 2026"
-          title="nuestras fotos"
-          subtitle="Las de estas fiestas, para que se queden aquí guardadas."
-        />
-        <div style={{
-          display:'flex', flexWrap:'wrap', justifyContent:'center',
-          gap: mobile ? '28px 12px' : '40px 34px',
-        }}>
-          {FOTOS_NAVIDAD.map((f, i) => f.src
-            ? <Polaroid key={i} seed={`navidad-${i}`} src={f.src} caption={f.caption}
-                w={w} h={h} rot={f.rot} tapeRot={f.tapeRot} tapeColor={cintaBaston(f.tape)}/>
-            : <PolaroidVacia key={i} w={w} h={h} rot={f.rot} tapeRot={f.tapeRot} tape={f.tape}/>
-          )}
-        </div>
-      </div>
-    </section>
+    <div style={style}>
+      {f.src
+        ? <Polaroid seed={`navidad-${i}`} src={f.src} caption={f.caption}
+            w={w} h={h} rot={f.rot} tapeRot={f.tapeRot} tapeColor={cintaBaston(f.tape)}/>
+        : <PolaroidVacia w={w} h={h} rot={f.rot} tapeRot={f.tapeRot} tape={f.tape}/>}
+    </div>
   );
 }
 
@@ -227,52 +376,78 @@ function Regalo({ onAbrir }){
   );
 }
 
-function TarjetaNavidad(){
-  const t = TARJETA_NAVIDAD;
+// Nota en papel rayado, con cinta y acebo, en su propia sección sobre el papel crema
+function NotaNavidad(){
+  const t = NOTA_NAVIDAD;
+  const mobile = useIsMobile(700);
   return (
-    <div className="tarjeta-in" style={{
-      position:'relative', maxWidth:620, margin:'0 auto', padding:'40px clamp(22px,5vw,52px) 52px',
-      background:SCRAP.paperLight, color:SCRAP.ink, textAlign:'left',
-      boxShadow:'0 24px 60px rgba(0,0,0,.35), 0 3px 10px rgba(0,0,0,.15)',
-      backgroundImage:'repeating-linear-gradient(180deg, transparent 0, transparent 31px, rgba(47,107,69,.2) 31px, rgba(47,107,69,.2) 32px)',
-    }}>
-      <Tape left="50%" top="-12px" w={110} rot={-3} color={cintaBaston(XMAS.rojo)}/>
-      <Acebo size={54} rot={-14} style={{ position:'absolute', left:-18, top:-20 }}/>
-      {/* interlineado de 32px = el rayado del papel, para que el texto caiga en las líneas */}
-      <div style={{ font:'500 14px/32px "Caveat"', color:SCRAP.inkSoft }}>{t.fecha}</div>
-      <div style={{ font:'400 22px/32px "Caveat"' }}>
-        <p style={{ margin:0 }}>{t.saludo}</p>
-        {t.parrafos.map((p, i) => <p key={i} style={{ margin:0 }}>{p}</p>)}
-        <p style={{ margin:'32px 0 0', font:'400 22px/32px "Homemade Apple",cursive', color:XMAS.rojo }}>{t.despedida}</p>
-        <p style={{ margin:0, font:'500 18px/32px "Caveat"', color:SCRAP.inkSoft }}>{t.firma}</p>
+    <section className="grain" style={{ position:'relative', overflow:'hidden', padding:'70px 6vw 100px', background:SCRAP.paper }}>
+      <Acebo size={mobile ? 40 : 64} rot={-20} style={{ position:'absolute', left:mobile ? 6 : '5%', top:mobile ? 20 : 40, opacity:.9 }}/>
+      <Acebo size={mobile ? 38 : 52} rot={25}  style={{ position:'absolute', right:mobile ? 6 : '6%', bottom:mobile ? 20 : 50, opacity:.9 }}/>
+      <CabeceraNavidad eyebrow="para ti" title="una notita"/>
+      <div style={{
+        position:'relative', maxWidth:620, margin:'0 auto', padding:'40px clamp(22px,5vw,52px) 52px',
+        background:SCRAP.paperLight, color:SCRAP.ink, textAlign:'left', transform:'rotate(-.6deg)',
+        boxShadow:'0 18px 44px rgba(60,40,20,.22), 0 3px 10px rgba(60,40,20,.1)',
+        backgroundImage:'repeating-linear-gradient(180deg, transparent 0, transparent 31px, rgba(47,107,69,.2) 31px, rgba(47,107,69,.2) 32px)',
+      }}>
+        <Tape left="50%" top="-12px" w={110} rot={-3} color={cintaBaston(XMAS.rojo)}/>
+        <Acebo size={54} rot={-14} style={{ position:'absolute', left:-18, top:-20 }}/>
+        {/* interlineado de 32px = el rayado del papel, para que el texto caiga en las líneas */}
+        <div style={{ font:'500 14px/32px "Caveat"', color:SCRAP.inkSoft }}>{t.fecha}</div>
+        <div style={{ font:'400 22px/32px "Caveat"' }}>
+          <p style={{ margin:0 }}>{t.saludo}</p>
+          {t.parrafos.map((p, i) => <p key={i} style={{ margin:0 }}>{p}</p>)}
+          {t.despedida && (
+            <p style={{ margin:'32px 0 0', font:'700 24px/32px "Caveat"', color:XMAS.rojo }}>{t.despedida}</p>
+          )}
+          {t.firma && <p style={{ margin: t.despedida ? 0 : '32px 0 0', font:'500 18px/32px "Caveat"', color:SCRAP.inkSoft }}>{t.firma}</p>}
+        </div>
+        <CopoNieve size={34} color={XMAS.pino} opacity={.5} rot={12} style={{ position:'absolute', right:24, bottom:22 }}/>
       </div>
-      <CopoNieve size={34} color={XMAS.pino} opacity={.5} rot={12}
-        style={{ position:'absolute', right:24, bottom:22 }}/>
+    </section>
+  );
+}
+
+// Lo que aparece al abrir el regalo: el texto en letra de Navidad y la imagen sin fondo
+function RegaloAbierto(){
+  const r = REGALO_NAVIDAD;
+  return (
+    <div className="tarjeta-in" style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:22 }}>
+      <div style={{
+        position:'relative', background:XMAS.nieve, color:XMAS.rojoOsc, padding:'12px 28px', borderRadius:2,
+        font:`700 clamp(30px,5vw,46px)/1.1 ${FUENTE_NAVIDAD}`, transform:'rotate(-2deg)',
+        boxShadow:`4px 4px 0 ${XMAS.pinoOsc}`,
+      }}>
+        <Tape left="50%" top="-10px" w={80} rot={-4} color={cintaBaston(XMAS.pinoClaro)}/>
+        {r.texto}
+      </div>
+      <img src={r.imagen} alt={r.texto} style={{
+        width:'min(460px, 88vw)', height:'auto', display:'block',
+        filter:'drop-shadow(0 18px 24px rgba(0,0,0,.35))',
+      }}/>
     </div>
   );
 }
 
 function Navidad({ onBack }){
-  const [abiertas, setAbiertas] = React.useState(() => new Set());
   const [regalo,   setRegalo]   = React.useState(false);
   const [confeti,  setConfeti]  = React.useState(false);
   const mobile = useIsMobile(700);
-
-  const abrir = i => setAbiertas(prev => prev.has(i) ? prev : new Set(prev).add(i));
-  // tantos deseos como bolas caben en el árbol, ni uno más
-  const deseos = DESEOS.slice(0, ARBOL_BOLAS.length);
-  const todas  = deseos.length > 0 && abiertas.size === deseos.length;
+  const estrecho = useIsMobile(900);    // sin sitio para la polaroid al lado del título
 
   const abrirRegalo = () => { setRegalo(true); setConfeti(true); };
 
   return (
     <>
-      {/* ---------- noche nevada con el árbol ---------- */}
+      {/* ---------- noche nevada: saludo y vídeos ---------- */}
       <section style={{
         position:'relative', overflow:'hidden', padding:'96px 6vw 120px', textAlign:'center',
         background:`radial-gradient(ellipse at 50% 0%, #24503a 0%, ${XMAS.pino} 45%, ${XMAS.pinoOsc} 100%)`,
         color:XMAS.nieve,
       }}>
+        <Cielo cantidad={mobile ? 25 : 50}/>
+        <Munecos items={MUNECOS_ARBOL}/>
         <GuirnaldaLuces tramos={mobile ? 2 : 4} porTramo={mobile ? 5 : 5}/>
         <Acebo size={mobile ? 48 : 70} rot={-25} style={{ position:'absolute', left:'3%', top:mobile ? 52 : 60 }}/>
         <Acebo size={mobile ? 48 : 70} rot={25}  style={{ position:'absolute', right:'3%', top:mobile ? 52 : 60, transform:'scaleX(-1) rotate(25deg)' }}/>
@@ -283,51 +458,62 @@ function Navidad({ onBack }){
           <CopoNieve size={30} opacity={.14}          style={{ position:'absolute', left:'8%', top:'70%' }}/>
         </>}
 
-        <div style={{ position:'relative', maxWidth:880, margin:'0 auto' }}>
-          <div style={{ font:'600 14px "Caveat"', letterSpacing:'.3em', textTransform:'uppercase', color:XMAS.oroClaro, marginBottom:6 }}>
-            ✦ navidad · 2026 ✦
+        {/* cabecera: el saludo y, a su derecha, una polaroid grande (debajo en pantallas estrechas) */}
+        <div style={{
+          position:'relative', maxWidth:1100, margin:'0 auto 40px',
+          display:'flex', flexDirection: estrecho ? 'column' : 'row',
+          alignItems:'center', justifyContent:'center', gap: estrecho ? 34 : 'clamp(40px,5vw,80px)',
+        }}>
+          <div style={{ flex:'0 1 auto', minWidth:0 }}>
+            <div style={{ font:'600 14px "Caveat"', letterSpacing:'.3em', textTransform:'uppercase', color:XMAS.oroClaro, marginBottom:6 }}>
+              ✦ navidad · 2026 ✦
+            </div>
+            <h1 style={{ margin:0, font:`700 clamp(52px,8.5vw,108px)/1 ${FUENTE_NAVIDAD}`, color:XMAS.nieve,
+                         textShadow:'0 3px 0 rgba(0,0,0,.18)' }}>
+              Feliz Navidad,
+            </h1>
+            <div style={{ font:`700 clamp(52px,8.5vw,108px)/1.05 ${FUENTE_NAVIDAD}`, color:XMAS.oroClaro,
+                          textTransform:'uppercase', letterSpacing:'.04em', textShadow:'0 3px 0 rgba(0,0,0,.18)' }}>
+              Josy
+            </div>
+            <p style={{
+              margin:'26px auto 0', maxWidth:460, textWrap:'balance',
+              font:'italic 300 clamp(15px,2.2vw,18px)/1.55 "Fraunces"', color:'rgba(253,251,243,.82)',
+            }}>
+              {/* ✎ */}no tenía mucha cosa que hacer, así que te dejo esta chorrada jajajajaja
+            </p>
           </div>
-          <h1 style={{ margin:0, font:`700 clamp(52px,10vw,112px)/1 ${FUENTE_NAVIDAD}`, color:XMAS.nieve,
-                       textShadow:'0 3px 0 rgba(0,0,0,.18)' }}>
-            Feliz Navidad,
-          </h1>
-          <div style={{ font:'400 clamp(40px,7vw,80px)/1.35 "Homemade Apple",cursive', color:XMAS.oroClaro, marginTop:-4 }}>
-            Josy
-          </div>
-          <p style={{
-            margin:'26px auto 34px', maxWidth:460, textWrap:'balance',
-            font:'italic 300 clamp(15px,2.2vw,18px)/1.55 "Fraunces"', color:'rgba(253,251,243,.82)',
-          }}>
-            este año el árbol esconde {NUMEROS[deseos.length]} {deseos.length === 1 ? 'deseo' : 'deseos'} para ti.
-            {deseos.length === 1 ? ' toca la bola para descubrirlo.' : ' toca las bolas para descubrirlos.'}
-          </p>
+          <FotoNavidad f={FOTO_NAVIDAD} i={0}
+            w={mobile ? 240 : 320} h={mobile ? 275 : 375}
+            style={{ flexShrink:0, position:'relative', zIndex:1 }}/>
+        </div>
 
-          <ArbolNavidad cantidad={deseos.length} abiertas={abiertas} onAbrir={abrir}/>
+        {/* ✎ texto encima de los vídeos */}
+        <div style={{
+          position:'relative', margin:'10px 0 0', font:`700 clamp(44px,7vw,72px)/1 ${FUENTE_NAVIDAD}`,
+          color:XMAS.oroClaro, textShadow:'0 3px 0 rgba(0,0,0,.18)', transform:'rotate(-3deg)',
+        }}>
+          XD
+        </div>
 
-          <div aria-live="polite" style={{ marginTop:26, font:'600 21px "Caveat"', color: todas ? XMAS.oroClaro : 'rgba(253,251,243,.78)' }}>
-            {todas
-              ? '¡los encontraste todos! baja, que hay un regalo ↓'
-              : `${abiertas.size} de ${deseos.length} ${deseos.length === 1 ? 'deseo descubierto' : 'deseos descubiertos'}`}
-          </div>
-
-          <div style={{
-            marginTop:34, display:'grid', gap:'24px 24px',
-            gridTemplateColumns:'repeat(auto-fit, minmax(min(220px, 100%), 1fr))',
-          }}>
-            {deseos.map((d, i) => (
-              <Deseo key={i} i={i} texto={d} abierto={abiertas.has(i)} color={ARBOL_BOLAS[i].color}/>
-            ))}
-          </div>
+        {/* los dos vídeos, lado a lado (uno encima del otro en móvil) */}
+        <div style={{
+          position:'relative', maxWidth:1180, margin:'20px auto 0',
+          display:'flex', flexWrap:'wrap', justifyContent:'center', alignItems:'flex-start',
+          gap: mobile ? 40 : 'clamp(28px,5vw,64px)',
+        }}>
+          {VIDEOS_NAVIDAD.map((v, i) => <VideoNavidad key={i} v={v} ancho={mobile ? 360 : 520}/>)}
         </div>
 
         <BancoNieve color={SCRAP.paper}/>
       </section>
 
-      {/* ---------- álbum ---------- */}
-      <FotosNavidad/>
+      {/* ---------- la nota ---------- */}
+      <NotaNavidad/>
 
       {/* ---------- regalo, sobre papel de regalo ---------- */}
-      <section className="papel-regalo" style={{ position:'relative', padding:'90px 6vw 110px', textAlign:'center' }}>
+      <section className="papel-regalo" style={{ position:'relative', overflow:'hidden', padding:'90px 6vw 110px', textAlign:'center' }}>
+        <Munecos items={MUNECOS_REGALO}/>
         <div aria-hidden="true" style={{ position:'absolute', left:0, right:0, top:0, height:12, background:RAYAS_BASTON }}/>
         <div style={{ position:'relative', maxWidth:880, margin:'0 auto' }}>
           <CabeceraNavidad claro
@@ -335,7 +521,7 @@ function Navidad({ onBack }){
             title="debajo del árbol"
             subtitle="Ábrelo, que no muerde."
           />
-          {regalo ? <TarjetaNavidad/> : <Regalo onAbrir={abrirRegalo}/>}
+          {regalo ? <RegaloAbierto/> : <Regalo onAbrir={abrirRegalo}/>}
         </div>
       </section>
 
@@ -349,6 +535,7 @@ function Navidad({ onBack }){
       </footer>
 
       <Nieve/>
+      <Musica/>
       <Volver onBack={onBack}/>
       <Confetti active={confeti} onDone={() => setConfeti(false)}/>
     </>

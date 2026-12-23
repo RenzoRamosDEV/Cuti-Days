@@ -116,4 +116,27 @@ function BancoNieve({ color = SCRAP.paper, alto = 46 }){
 // Tira de rayas rojas y blancas para rematar bordes
 const RAYAS_BASTON = `repeating-linear-gradient(-45deg, ${XMAS.rojo} 0 10px, ${XMAS.nieve} 10px 20px)`;
 
-Object.assign(window, { XMAS, cintaBaston, Acebo, CopoNieve, GuirnaldaLuces, BancoNieve, RAYAS_BASTON });
+// Cielo de noche: estrellitas que titilan y alguna estrella fugaz de vez en cuando
+function Cielo({ cantidad = 45 }){
+  const [estrellas] = React.useState(() => Array.from({ length:cantidad }, () => ({
+    x: Math.random() * 100,
+    y: Math.random() * 60,
+    s: 1 + Math.random() * 1.8,
+    d: -Math.random() * 4,
+    t: 2.5 + Math.random() * 3,
+  })));
+  return (
+    <div aria-hidden="true" style={{ position:'absolute', inset:0, pointerEvents:'none', overflow:'hidden' }}>
+      {estrellas.map((e, i) => (
+        <span key={i} className="estrella-cielo" style={{
+          left:`${e.x}%`, top:`${e.y}%`, width:e.s, height:e.s,
+          animationDelay:`${e.d}s`, animationDuration:`${e.t}s`,
+        }}/>
+      ))}
+      <span className="fugaz" style={{ left:'78%', top:'10%' }}/>
+      <span className="fugaz" style={{ left:'38%', top:'6%', animationDelay:'-6s', animationDuration:'13s' }}/>
+    </div>
+  );
+}
+
+Object.assign(window, { XMAS, cintaBaston, Acebo, CopoNieve, GuirnaldaLuces, BancoNieve, RAYAS_BASTON, Cielo });

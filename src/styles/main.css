@@ -41,26 +41,13 @@ button{font-family:inherit;color:inherit}
 @keyframes caer{from{transform:translate(0,0)}to{transform:translate(var(--deriva),calc(100cqh + 30px))}}
 @keyframes caerGirando{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--deriva),calc(100cqh + 30px)) rotate(240deg)}}
 
-/* Luces del árbol y halo de la estrella */
+/* Luces que titilan y halo que late */
 @keyframes titilar{0%,100%{opacity:1}50%{opacity:.3}}
 .luz{animation:titilar 1.7s ease-in-out infinite}
 @keyframes brillo{0%,100%{opacity:.18;transform:scale(.9)}50%{opacity:.38;transform:scale(1.08)}}
 .halo-estrella{transform-box:fill-box;transform-origin:center;animation:brillo 3s ease-in-out infinite}
 
-/* Bolas: botones dentro del SVG */
-/* `scale` (crecer) y `translate` (vaivén) son propiedades distintas: así la animación
-   no pisa el efecto al pasar el ratón, como pasaría si ambas usaran `transform` */
-.bola{cursor:pointer;outline:none;transform-box:fill-box;transform-origin:center;transition:scale .18s ease}
-.bola:hover,.bola:focus-visible{scale:1.14}
-.bola .anillo{opacity:0;transition:opacity .15s}
-.bola:focus-visible .anillo{opacity:1}
-.bola:not(.abierta){animation:invitar 2.6s ease-in-out infinite}
-@keyframes invitar{0%,100%{translate:0 0}50%{translate:0 -1.5px}}
-.bola .halo{transform-box:fill-box;transform-origin:center;animation:brillo 2.4s ease-in-out infinite}
-
-/* Deseos y tarjeta: entrada suave */
-.deseo-in{animation:deseoIn .5s cubic-bezier(.2,.9,.3,1)}
-@keyframes deseoIn{from{opacity:0;transform:rotate(var(--rot)) translateY(14px) scale(.96)}to{opacity:1;transform:rotate(var(--rot))}}
+/* Tarjeta: entrada suave */
 .tarjeta-in{animation:tarjetaIn .8s cubic-bezier(.2,.9,.3,1)}
 @keyframes tarjetaIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
 
@@ -79,7 +66,25 @@ button{font-family:inherit;color:inherit}
 .regalo:hover svg,.regalo:focus-visible svg{animation:menear .6s ease-in-out}
 @keyframes menear{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
 
+/* Cielo: estrellitas que titilan y estrellas fugaces cruzando en diagonal */
+.estrella-cielo{position:absolute;border-radius:50%;background:#fff7d6;box-shadow:0 0 4px rgba(255,247,214,.8);
+  animation:titilar ease-in-out infinite}
+.fugaz{position:absolute;width:120px;height:2px;border-radius:2px;opacity:0;transform:rotate(-20deg);
+  background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,255,255,0));
+  animation:fugaz 9s linear infinite}
+@keyframes fugaz{0%{opacity:0;translate:0 0}3%{opacity:1}12%{opacity:0;translate:-420px 153px}100%{opacity:0;translate:-420px 153px}}
+
+/* Tapa de los vídeos: el botón de play crece un poco al pasar por encima */
+.tapa-video .boton-play{transition:transform .2s}
+.tapa-video:hover .boton-play,.tapa-video:focus-visible .boton-play{transform:scale(1.1)}
+
+/* Muñequitos del fondo: flotan un poquito arriba y abajo (translate, para no pisar su rotate) */
+.muneco{animation:flotar 4s ease-in-out infinite}
+@keyframes flotar{0%,100%{translate:0 0}50%{translate:0 -8px}}
+
 @media (prefers-reduced-motion:reduce){
-  .copo{display:none}
-  .luz,.halo-estrella,.bola,.bola .halo,.deseo-in,.tarjeta-in,.regalo:hover svg{animation:none}
+  .copo,.fugaz{display:none}
+  .muneco{animation:none}
+  .estrella-cielo{animation:none}
+  .luz,.halo-estrella,.tarjeta-in,.regalo:hover svg{animation:none}
 }
