@@ -1,6 +1,8 @@
 // Página de Navidad 2026 — árbol con un deseo en cada bola, álbum de fotos y un regalo
 
-// ✎ Textos editables: un deseo por bola del árbol, en orden
+// ✎ Textos editables: un deseo por bola del árbol, en orden.
+//   El árbol tiene sitio para 6 bolas: si pones menos, salen menos bolas;
+//   si pones más, solo se usan los 6 primeros.
 const DESEOS = [
   'que 2027 te trate igual de bonito que tú tratas a los demás',
   'que apagues la alarma a la primera, aunque sea una vez jajaja',
@@ -37,6 +39,8 @@ const PAPELES_DESEO = [
   { bg:SCRAP.paperLight, cinta:XMAS.rojo     },
   { bg:XMAS.papelVerde, cinta:XMAS.rojo      },
 ];
+
+const NUMEROS = ['ningún', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis'];
 
 const FUENTE_NAVIDAD = '"Mountains of Christmas","Caveat",cursive';
 
@@ -255,7 +259,9 @@ function Navidad({ onBack }){
   const mobile = useIsMobile(700);
 
   const abrir = i => setAbiertas(prev => prev.has(i) ? prev : new Set(prev).add(i));
-  const todas = abiertas.size === DESEOS.length;
+  // tantos deseos como bolas caben en el árbol, ni uno más
+  const deseos = DESEOS.slice(0, ARBOL_BOLAS.length);
+  const todas  = deseos.length > 0 && abiertas.size === deseos.length;
 
   const abrirRegalo = () => { setRegalo(true); setConfeti(true); };
 
@@ -292,22 +298,23 @@ function Navidad({ onBack }){
             margin:'26px auto 34px', maxWidth:460, textWrap:'balance',
             font:'italic 300 clamp(15px,2.2vw,18px)/1.55 "Fraunces"', color:'rgba(253,251,243,.82)',
           }}>
-            este año el árbol esconde seis deseos para ti. toca las bolas para descubrirlos.
+            este año el árbol esconde {NUMEROS[deseos.length]} {deseos.length === 1 ? 'deseo' : 'deseos'} para ti.
+            {deseos.length === 1 ? ' toca la bola para descubrirlo.' : ' toca las bolas para descubrirlos.'}
           </p>
 
-          <ArbolNavidad abiertas={abiertas} onAbrir={abrir}/>
+          <ArbolNavidad cantidad={deseos.length} abiertas={abiertas} onAbrir={abrir}/>
 
           <div aria-live="polite" style={{ marginTop:26, font:'600 21px "Caveat"', color: todas ? XMAS.oroClaro : 'rgba(253,251,243,.78)' }}>
             {todas
               ? '¡los encontraste todos! baja, que hay un regalo ↓'
-              : `${abiertas.size} de ${DESEOS.length} deseos descubiertos`}
+              : `${abiertas.size} de ${deseos.length} ${deseos.length === 1 ? 'deseo descubierto' : 'deseos descubiertos'}`}
           </div>
 
           <div style={{
             marginTop:34, display:'grid', gap:'24px 24px',
             gridTemplateColumns:'repeat(auto-fit, minmax(min(220px, 100%), 1fr))',
           }}>
-            {DESEOS.map((d, i) => (
+            {deseos.map((d, i) => (
               <Deseo key={i} i={i} texto={d} abierto={abiertas.has(i)} color={ARBOL_BOLAS[i].color}/>
             ))}
           </div>

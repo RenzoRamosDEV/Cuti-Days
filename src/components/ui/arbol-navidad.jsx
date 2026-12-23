@@ -14,7 +14,7 @@ const ARBOL_GUIRNALDAS = [
   { p0:[ 80,256], c:[150,290], p2:[214,248], n:7 },
 ];
 
-// Una bola por deseo, en el mismo orden que DESEOS
+// Sitios para las bolas, una por deseo y en el mismo orden que DESEOS (máximo 6)
 const ARBOL_BOLAS = [
   { x:126, y:112, color:'#b3312c' },   // rojo arándano
   { x:178, y:118, color:'#d9a441' },   // oro
@@ -76,10 +76,10 @@ function Bola({ b, i, abierta, onAbrir }){
   );
 }
 
-function ArbolNavidad({ abiertas, onAbrir }){
+function ArbolNavidad({ cantidad = ARBOL_BOLAS.length, abiertas, onAbrir }){
   return (
     <svg viewBox="0 0 300 345" role="group"
-         aria-label="Un árbol de Navidad con seis bolas; cada una esconde un deseo"
+         aria-label={`Un árbol de Navidad con ${cantidad} ${cantidad === 1 ? 'bola' : 'bolas'}; cada una esconde un deseo`}
          style={{ width:'min(82vw, 440px)', height:'auto', display:'block', margin:'0 auto', overflow:'visible' }}>
 
       {/* tronco y regalitos */}
@@ -116,7 +116,7 @@ function ArbolNavidad({ abiertas, onAbrir }){
         </g>
       ))}
 
-      {ARBOL_BOLAS.map((b, i) => (
+      {ARBOL_BOLAS.slice(0, cantidad).map((b, i) => (
         <Bola key={i} b={b} i={i} abierta={abiertas.has(i)} onAbrir={onAbrir}/>
       ))}
 
