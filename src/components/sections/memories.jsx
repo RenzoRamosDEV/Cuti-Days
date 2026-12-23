@@ -35,7 +35,8 @@ const MEMORIES = [
 ];
 
 function MemoryCard({ m, idx }){
-  const flip = idx % 2 === 1;
+  const flip    = idx % 2 === 1;
+  const pequeno = useIsMobile(380);   // en 320 px una polaroid de 300 + giro no cabe
   return (
     <article className="fadein" style={{
       display:'grid', gridTemplateColumns:'minmax(0,1fr) minmax(0,1fr)',
@@ -44,10 +45,10 @@ function MemoryCard({ m, idx }){
     }}>
       <div style={{ direction:'ltr', display:'grid', placeItems:'center' }}>
         <Polaroid seed={m.seed} src={MEMORIES_IMGS[m.seed]} caption={m.caption}
-          w={300} h={320} rot={m.rot} tapeRot={m.tapeRot} tapeColor={m.tapeColor}/>
+          w={pequeno ? 250 : 300} h={pequeno ? 266 : 320} rot={m.rot} tapeRot={m.tapeRot} tapeColor={m.tapeColor}/>
       </div>
       <div style={{ direction:'ltr', position:'relative', maxWidth:440 }}>
-        <div style={{
+        <div className="num-recuerdo" style={{
           position:'absolute', left:-24, top:8,
           font:'400 80px "Fraunces"', color:SCRAP.red+'20', lineHeight:1, fontStyle:'italic',
         }}>{String(idx+1).padStart(2,'0')}</div>
@@ -59,7 +60,7 @@ function MemoryCard({ m, idx }){
           marginTop:16, font:'400 17px/1.6 "Fraunces"', color:SCRAP.inkSoft, position:'relative',
         }}>{m.body}</p>
         <Doodle type={['heart','star','flower','sparkle'][idx%4]} size={26} color={SCRAP.red}
-          style={{ position:'absolute', right:-10, top:-20, transform:`rotate(${idx*7}deg)`, opacity:.7 }}/>
+          className="doodle-recuerdo" style={{ position:'absolute', right:-10, top:-20, transform:`rotate(${idx*7}deg)`, opacity:.7 }}/>
       </div>
     </article>
   );
@@ -83,6 +84,8 @@ function Memories(){
         @media (max-width:880px){
           .memories-list article{ grid-template-columns:1fr !important; gap:24px !important; padding:40px 0 !important; direction:ltr !important }
           .memories-list article > div:first-child{ order:0 }
+          .memories-list .num-recuerdo{ left:-10px !important }
+          .memories-list .doodle-recuerdo{ right:0 !important }
         }
       `}</style>
     </section>

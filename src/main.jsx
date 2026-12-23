@@ -3,7 +3,7 @@
 function App(){
   const [unlocked,     setUnlocked]     = React.useState(false);
   const [checking,     setChecking]     = React.useState(true);
-  const [view,         setView]         = React.useState('picker'); // picker · cumple · flores
+  const [view,         setView]         = React.useState('picker'); // picker · cumple · flores · navidad
   const [letterOpened, setLetterOpened] = React.useState(false);
   const [confettiOn,   setConfettiOn]   = React.useState(false);
 
@@ -25,7 +25,8 @@ function App(){
   };
 
   if(view === 'picker') return <Picker onPick={setView}/>;
-  if(view === 'flores') return <Flores onBack={goBack}/>;
+  if(view === 'flores')  return <Flores  onBack={goBack}/>;
+  if(view === 'navidad') return <Navidad onBack={goBack}/>;
 
   const handleStart = () => {
     document.getElementById('recuerdos')?.scrollIntoView({ behavior:'smooth', block:'start' });

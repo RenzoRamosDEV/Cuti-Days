@@ -14,6 +14,20 @@ function MiniFlor({ size = 30 }){
   );
 }
 
+// Arbolito en miniatura para el post-it de Navidad
+function MiniArbol({ size = 30 }){
+  return (
+    <svg width={size} height={size} viewBox="0 0 30 30" aria-hidden="true">
+      <polygon points="15,4 22,14 8,14" fill="#3f7a4a"/>
+      <polygon points="15,9 25,23 5,23" fill="#2f5d3a"/>
+      <rect x="13" y="23" width="4" height="5" fill="#6b4423"/>
+      <circle cx="12" cy="18" r="1.6" fill="#c54a3a"/>
+      <circle cx="18" cy="15" r="1.6" fill="#e3b34a"/>
+      <circle cx="15" cy="3.5" r="2.2" fill="#e3b34a"/>
+    </svg>
+  );
+}
+
 // Un post-it pulsable: papel de color, washi tape y un doodle arriba
 function PostIt({ bg, rot, tapeColor, tapeRot, doodle, doodleColor, eyebrow, title, subtitle, onClick }){
   const [lift, setLift] = React.useState(false);
@@ -38,7 +52,9 @@ function PostIt({ bg, rot, tapeColor, tapeRot, doodle, doodleColor, eyebrow, tit
       <Tape left="50%" top="-9px" w={86} rot={tapeRot} color={tapeColor}/>
 
       <div style={{ marginBottom:4, lineHeight:0 }}>
-        {doodle === 'flor' ? <MiniFlor/> : <Doodle type={doodle} size={30} color={doodleColor}/>}
+        {doodle === 'flor'  ? <MiniFlor/>
+         : doodle === 'arbol' ? <MiniArbol/>
+         : <Doodle type={doodle} size={30} color={doodleColor}/>}
       </div>
 
       <div style={{ font:'500 12px "Caveat"', letterSpacing:'.28em', textTransform:'uppercase', color:SCRAP.red }}>
@@ -59,7 +75,7 @@ function Picker({ onPick }){
 
   return (
     <div className="paper grain" style={{
-      minHeight:'100vh', display:'flex', flexDirection:'column',
+      position:'relative', minHeight:'100vh', display:'flex', flexDirection:'column',
       alignItems:'center', justifyContent:'center', gap:mobile ? 44 : 56,
       padding:'56px 6vw', background:SCRAP.paper,
     }}>
@@ -73,13 +89,13 @@ function Picker({ onPick }){
       </div>
 
       <div style={{
-        display:'flex', flexDirection: mobile ? 'column' : 'row',
-        gap: mobile ? 40 : 56, alignItems:'center',
+        display:'flex', flexDirection: mobile ? 'column' : 'row', flexWrap:'wrap',
+        justifyContent:'center', gap: mobile ? 40 : '48px 56px', alignItems:'center',
       }}>
         <PostIt
           bg={SCRAP.paperLight} rot={-2} tapeColor="rgba(197,74,58,.45)" tapeRot={-4}
           doodle="heart" doodleColor={SCRAP.red}
-          eyebrow="tu cumpleaños"
+          eyebrow="tu cumpleaños · 2026"
           title={<>19 años<br/>contigo</>}
           subtitle="recuerdos, vídeo y la carta"
           onClick={() => onPick('cumple')}
@@ -87,10 +103,18 @@ function Picker({ onPick }){
         <PostIt
           bg="#f7de8c" rot={2} tapeColor="rgba(93,122,79,.42)" tapeRot={5}
           doodle="flor"
-          eyebrow="para ti"
+          eyebrow="para ti · 2026"
           title={<>Tus flores<br/>amarillas</>}
           subtitle="amor, alegría y sueños"
           onClick={() => onPick('flores')}
+        />
+        <PostIt
+          bg="#dbe8d6" rot={-1.5} tapeColor={cintaBaston()} tapeRot={-3}
+          doodle="arbol"
+          eyebrow="diciembre · 2026"
+          title={<>Navidad<br/>2026</>}
+          subtitle="un árbol con deseos, fotos y un regalo"
+          onClick={() => onPick('navidad')}
         />
       </div>
     </div>

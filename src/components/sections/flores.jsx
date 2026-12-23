@@ -14,6 +14,9 @@ function Flores({ onBack }){
         <h1 style={{ margin:0, font:'600 clamp(38px,7.5vw,74px)/1 "Caveat"', color:SCRAP.ink }}>
           Tus flores amarillas
         </h1>
+        <div style={{ marginTop:4, font:'500 13px "Caveat"', letterSpacing:'.3em', textTransform:'uppercase', color:SCRAP.red }}>
+          2026
+        </div>
         <p style={{
           margin:'6px auto 0', maxWidth:540, textWrap:'balance',
           font:'italic 300 clamp(14px,2.3vw,19px)/1.5 "Fraunces"', color:SCRAP.inkSoft,

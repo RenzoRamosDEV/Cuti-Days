@@ -1,6 +1,6 @@
 // Elementos decorativos: iconos y confeti
 
-function Doodle({ type='heart', size=20, color=SCRAP.red, style }){
+function Doodle({ type='heart', size=20, color=SCRAP.red, style, className }){
   const paths = {
     heart:   'M12 21s-7-4.5-9.5-9C.5 8 3 4 6.5 4c2 0 3.5 1 5.5 3 2-2 3.5-3 5.5-3 3.5 0 6 4 4 8-2.5 4.5-9.5 9-9.5 9z',
     star:    'M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7L12 17.8 5.7 21.2l1.7-7L2 9.5l7.1-.6L12 2z',
@@ -8,7 +8,7 @@ function Doodle({ type='heart', size=20, color=SCRAP.red, style }){
     sparkle: 'M12 2 L13.5 10 L22 12 L13.5 14 L12 22 L10.5 14 L2 12 L10.5 10 Z',
   };
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" style={style}>
+    <svg width={size} height={size} viewBox="0 0 24 24" style={style} className={className}>
       <path d={paths[type]} fill={color}/>
     </svg>
   );

@@ -28,3 +28,56 @@ button{font-family:inherit;color:inherit}
 @keyframes sway{0%,100%{transform:rotate(-1.3deg)}50%{transform:rotate(1.3deg)}}
 .flor{transform-box:view-box;transform-origin:200px 392px;animation:sway 6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.flor{animation:none}}
+
+/* ---------- Navidad 2026 ---------- */
+
+/* Nieve: capa fija del tamaño de la pantalla (100cqh = su alto). Por encima del
+   contenido pero debajo del botón de volver (80) y del confeti (90); no captura clics. */
+.nieve{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden;container-type:size}
+.copo{position:absolute;top:-24px;border-radius:50%;background:#fff;
+  box-shadow:0 0 3px rgba(60,40,20,.35);animation:caer linear infinite;will-change:transform}
+.copo-forma{background:none;box-shadow:none;line-height:0;
+  filter:drop-shadow(0 0 1.5px rgba(60,40,20,.45));animation-name:caerGirando}
+@keyframes caer{from{transform:translate(0,0)}to{transform:translate(var(--deriva),calc(100cqh + 30px))}}
+@keyframes caerGirando{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--deriva),calc(100cqh + 30px)) rotate(240deg)}}
+
+/* Luces del árbol y halo de la estrella */
+@keyframes titilar{0%,100%{opacity:1}50%{opacity:.3}}
+.luz{animation:titilar 1.7s ease-in-out infinite}
+@keyframes brillo{0%,100%{opacity:.18;transform:scale(.9)}50%{opacity:.38;transform:scale(1.08)}}
+.halo-estrella{transform-box:fill-box;transform-origin:center;animation:brillo 3s ease-in-out infinite}
+
+/* Bolas: botones dentro del SVG */
+.bola{cursor:pointer;outline:none;transform-box:fill-box;transform-origin:center;transition:transform .18s ease}
+.bola:hover{transform:scale(1.14)}
+.bola .anillo{opacity:0;transition:opacity .15s}
+.bola:focus-visible .anillo{opacity:1}
+.bola:not(.abierta){animation:invitar 2.6s ease-in-out infinite}
+@keyframes invitar{0%,100%{transform:none}50%{transform:translateY(-1.5px)}}
+.bola .halo{transform-box:fill-box;transform-origin:center;animation:brillo 2.4s ease-in-out infinite}
+
+/* Deseos y tarjeta: entrada suave */
+.deseo-in{animation:deseoIn .5s cubic-bezier(.2,.9,.3,1)}
+@keyframes deseoIn{from{opacity:0;transform:rotate(var(--rot)) translateY(14px) scale(.96)}to{opacity:1;transform:rotate(var(--rot))}}
+.tarjeta-in{animation:tarjetaIn .8s cubic-bezier(.2,.9,.3,1)}
+@keyframes tarjetaIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+
+/* Sección del regalo: papel de regalo rojo con lunares y estrellitas doradas */
+.papel-regalo{
+  background-color:#a92e29;
+  background-image:
+    radial-gradient(circle, rgba(253,251,243,.22) 2.5px, transparent 3px),
+    radial-gradient(circle, rgba(241,207,122,.35) 2px, transparent 2.5px);
+  background-size:38px 38px, 38px 38px;
+  background-position:0 0, 19px 19px;
+}
+
+/* Regalo: se menea al pasar por encima */
+.regalo svg{transition:transform .2s}
+.regalo:hover svg,.regalo:focus-visible svg{animation:menear .6s ease-in-out}
+@keyframes menear{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+
+@media (prefers-reduced-motion:reduce){
+  .copo{display:none}
+  .luz,.halo-estrella,.bola,.bola .halo,.deseo-in,.tarjeta-in,.regalo:hover svg{animation:none}
+}
