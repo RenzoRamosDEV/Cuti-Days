@@ -21,7 +21,9 @@ const ctaPrimary = () => ({
 });
 
 function Hero({ onStart }){
-  const mobile = useIsMobile();
+  const mobile  = useIsMobile();
+  const pequeno = useIsMobile(380);            // iPhone SE y similares: dos de 150 no caben
+  const fw = pequeno ? 128 : mobile ? 150 : 200;
 
   return (
     <section className="paper grain" style={{
@@ -50,12 +52,12 @@ function Hero({ onStart }){
       }}>
         <div>
           <div style={{ font:'500 13px "Caveat"', letterSpacing:'.3em', textTransform:'uppercase', color:SCRAP.red, marginBottom:6 }}>
-            un regalo para mi hermanita
+            un regalo para mi hermanita · cumpleaños 2026
           </div>
-          <h1 style={{ margin:0, font:'italic 300 clamp(58px,9vw,120px)/.92 "Fraunces"', letterSpacing:'-.02em', color:SCRAP.ink }}>
+          <h1 style={{ margin:0, font:'italic 300 clamp(46px,9vw,120px)/.92 "Fraunces"', letterSpacing:'-.02em', color:SCRAP.ink }}>
             19 años<br/>
             <span style={{ fontStyle:'normal', fontWeight:200 }}>contigo en </span>
-            <span style={{ font:'400 clamp(58px,9vw,120px) "Homemade Apple",cursive', color:SCRAP.red, lineHeight:1 }}>recuerdos</span>
+            <span style={{ font:'400 clamp(40px,9vw,120px) "Homemade Apple",cursive', color:SCRAP.red, lineHeight:1 }}>recuerdos</span>
           </h1>
           <p style={{ maxWidth:420, marginTop:22, font:'400 17px/1.55 "Fraunces"', color:SCRAP.inkSoft }}>
             Una página que no llena el feliz cumple de relleno —
@@ -69,10 +71,10 @@ function Hero({ onStart }){
         </div>
 
         <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:mobile?16:24, justifyItems:'center', padding:'10px 0 30px' }}>
-          <Polaroid seed="hero-1" src={HERO_IMGS.lafotoclave}                     caption="Posiblemente nuestra mejor foto jajaja"  w={mobile?150:200} h={mobile?150:200} rot={6}  tapeRot={4}/>
-          <Polaroid seed="hero-2" src={HERO_IMGS.aquicreoquedespuesllorastesjaja} caption="Aqui creo que despues lloraste jajaja ✿" w={mobile?150:200} h={mobile?150:200} rot={-4} tapeRot={10}/>
-          <Polaroid seed="hero-3" src={HERO_IMGS.mifavorita}                      caption="Mi foto favorita"                        w={mobile?150:200} h={mobile?150:200} rot={-7} tapeRot={-10}/>
-          <Polaroid seed="hero-4" src={HERO_IMGS.sonrisaperfecta}                 caption="Sonrisa perfectaa... ♡"                  w={mobile?150:200} h={mobile?150:200} rot={5}  tapeRot={2}/>
+          <Polaroid seed="hero-1" src={HERO_IMGS.lafotoclave}                     caption="Posiblemente nuestra mejor foto jajaja"  w={fw} h={fw} rot={6}  tapeRot={4}/>
+          <Polaroid seed="hero-2" src={HERO_IMGS.aquicreoquedespuesllorastesjaja} caption="Aqui creo que despues lloraste jajaja ✿" w={fw} h={fw} rot={-4} tapeRot={10}/>
+          <Polaroid seed="hero-3" src={HERO_IMGS.mifavorita}                      caption="Mi foto favorita"                        w={fw} h={fw} rot={-7} tapeRot={-10}/>
+          <Polaroid seed="hero-4" src={HERO_IMGS.sonrisaperfecta}                 caption="Sonrisa perfectaa... ♡"                  w={fw} h={fw} rot={5}  tapeRot={2}/>
         </div>
       </div>
 
@@ -85,7 +87,7 @@ function Hero({ onStart }){
 
       <style>{`
         @media (max-width:880px){
-          .hero-grid{ grid-template-columns: 1fr !important; gap: 16px !important }
+          .hero-grid{ grid-template-columns: minmax(0,1fr) !important; gap: 16px !important }
           .hero-nav { display: none !important }
           .hero-logo{ font-size: 22px !important }
         }

@@ -28,3 +28,63 @@ button{font-family:inherit;color:inherit}
 @keyframes sway{0%,100%{transform:rotate(-1.3deg)}50%{transform:rotate(1.3deg)}}
 .flor{transform-box:view-box;transform-origin:200px 392px;animation:sway 6s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.flor{animation:none}}
+
+/* ---------- Navidad 2026 ---------- */
+
+/* Nieve: capa fija del tamaño de la pantalla (100cqh = su alto). Por encima del
+   contenido pero debajo del botón de volver (80) y del confeti (90); no captura clics. */
+.nieve{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden;container-type:size}
+.copo{position:absolute;top:-24px;border-radius:50%;background:#fff;
+  box-shadow:0 0 3px rgba(60,40,20,.35);animation:caer linear infinite;will-change:transform}
+.copo-forma{background:none;box-shadow:none;line-height:0;
+  filter:drop-shadow(0 0 1.5px rgba(60,40,20,.45));animation-name:caerGirando}
+@keyframes caer{from{transform:translate(0,0)}to{transform:translate(var(--deriva),calc(100cqh + 30px))}}
+@keyframes caerGirando{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--deriva),calc(100cqh + 30px)) rotate(240deg)}}
+
+/* Luces que titilan y halo que late */
+@keyframes titilar{0%,100%{opacity:1}50%{opacity:.3}}
+.luz{animation:titilar 1.7s ease-in-out infinite}
+@keyframes brillo{0%,100%{opacity:.18;transform:scale(.9)}50%{opacity:.38;transform:scale(1.08)}}
+.halo-estrella{transform-box:fill-box;transform-origin:center;animation:brillo 3s ease-in-out infinite}
+
+/* Tarjeta: entrada suave */
+.tarjeta-in{animation:tarjetaIn .8s cubic-bezier(.2,.9,.3,1)}
+@keyframes tarjetaIn{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+
+/* Sección del regalo: papel de regalo rojo con lunares y estrellitas doradas */
+.papel-regalo{
+  background-color:#a92e29;
+  background-image:
+    radial-gradient(circle, rgba(253,251,243,.22) 2.5px, transparent 3px),
+    radial-gradient(circle, rgba(241,207,122,.35) 2px, transparent 2.5px);
+  background-size:38px 38px, 38px 38px;
+  background-position:0 0, 19px 19px;
+}
+
+/* Regalo: se menea al pasar por encima */
+.regalo svg{transition:transform .2s}
+.regalo:hover svg,.regalo:focus-visible svg{animation:menear .6s ease-in-out}
+@keyframes menear{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+
+/* Cielo: estrellitas que titilan y estrellas fugaces cruzando en diagonal */
+.estrella-cielo{position:absolute;border-radius:50%;background:#fff7d6;box-shadow:0 0 4px rgba(255,247,214,.8);
+  animation:titilar ease-in-out infinite}
+.fugaz{position:absolute;width:120px;height:2px;border-radius:2px;opacity:0;transform:rotate(-20deg);
+  background:linear-gradient(90deg,rgba(255,255,255,.95),rgba(255,255,255,0));
+  animation:fugaz 9s linear infinite}
+@keyframes fugaz{0%{opacity:0;translate:0 0}3%{opacity:1}12%{opacity:0;translate:-420px 153px}100%{opacity:0;translate:-420px 153px}}
+
+/* Tapa de los vídeos: el botón de play crece un poco al pasar por encima */
+.tapa-video .boton-play{transition:transform .2s}
+.tapa-video:hover .boton-play,.tapa-video:focus-visible .boton-play{transform:scale(1.1)}
+
+/* Muñequitos del fondo: flotan un poquito arriba y abajo (translate, para no pisar su rotate) */
+.muneco{animation:flotar 4s ease-in-out infinite}
+@keyframes flotar{0%,100%{translate:0 0}50%{translate:0 -8px}}
+
+@media (prefers-reduced-motion:reduce){
+  .copo,.fugaz{display:none}
+  .muneco{animation:none}
+  .estrella-cielo{animation:none}
+  .luz,.halo-estrella,.tarjeta-in,.regalo:hover svg{animation:none}
+}

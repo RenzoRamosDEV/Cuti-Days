@@ -2,3 +2,10 @@ src/assets/*
 !src/assets/images.json
 !src/assets/JOSELYNLOGO.png
 !src/assets/Insta_Video_Josy.mp4
+# Navidad 2026
+!src/assets/navidad-2026.jpg
+!src/assets/navidad-video-1.mp4
+!src/assets/navidad-video-2.mp4
+!src/assets/navidad-musica.m4a
+!src/assets/navidad-regalo.png
+!src/assets/munecos/
