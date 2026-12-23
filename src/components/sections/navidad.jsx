@@ -66,12 +66,14 @@ function Nieve(){
 }
 
 // ✎ Canción de fondo de la página
-const MUSICA_NAVIDAD = 'src/assets/navidad-musica.m4a?v=3';   // sube el número al cambiar la canción
-const VOLUMEN_MUSICA = 0.01;   // ✎ volumen fijo, de 0 a 1 (0.01 = 1 %)
+// El volumen va metido en el propio fichero (ya está al 1 %): en iPhone y algunos Android el
+// navegador ignora el volumen que pone la página y lo reproduce siempre al máximo, así que
+// bajarlo en el fichero es lo único que suena igual en PC y en móvil.
+const MUSICA_NAVIDAD = 'src/assets/navidad-musica.m4a?v=4';   // sube el número al cambiar la canción
 
 // Música: suena siempre de fondo desde que se entra. Cuando empieza un vídeo se para,
 // y cuando el vídeo acaba vuelve a sonar. Un botón fijo abajo a la derecha la silencia
-// si se quiere; el volumen es fijo (VOLUMEN_MUSICA). Se para al salir de la página.
+// si se quiere; el volumen es fijo (va en el fichero). Se para al salir de la página.
 function Musica(){
   const audio = React.useRef(null);
   const silenciada = React.useRef(false);   // lo que ha elegido con el botón
@@ -88,7 +90,7 @@ function Musica(){
 
   React.useEffect(() => {
     const a = new Audio(MUSICA_NAVIDAD);
-    a.loop = true; a.volume = VOLUMEN_MUSICA; a.preload = 'auto';
+    a.loop = true; a.preload = 'auto';   // volumen: el del fichero
     audio.current = a;
 
     // se entra aquí con un clic, así que normalmente el navegador deja sonar ya;
