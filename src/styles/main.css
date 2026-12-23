@@ -48,12 +48,14 @@ button{font-family:inherit;color:inherit}
 .halo-estrella{transform-box:fill-box;transform-origin:center;animation:brillo 3s ease-in-out infinite}
 
 /* Bolas: botones dentro del SVG */
-.bola{cursor:pointer;outline:none;transform-box:fill-box;transform-origin:center;transition:transform .18s ease}
-.bola:hover{transform:scale(1.14)}
+/* `scale` (crecer) y `translate` (vaivén) son propiedades distintas: así la animación
+   no pisa el efecto al pasar el ratón, como pasaría si ambas usaran `transform` */
+.bola{cursor:pointer;outline:none;transform-box:fill-box;transform-origin:center;transition:scale .18s ease}
+.bola:hover,.bola:focus-visible{scale:1.14}
 .bola .anillo{opacity:0;transition:opacity .15s}
 .bola:focus-visible .anillo{opacity:1}
 .bola:not(.abierta){animation:invitar 2.6s ease-in-out infinite}
-@keyframes invitar{0%,100%{transform:none}50%{transform:translateY(-1.5px)}}
+@keyframes invitar{0%,100%{translate:0 0}50%{translate:0 -1.5px}}
 .bola .halo{transform-box:fill-box;transform-origin:center;animation:brillo 2.4s ease-in-out infinite}
 
 /* Deseos y tarjeta: entrada suave */
